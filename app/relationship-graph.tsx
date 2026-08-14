@@ -64,6 +64,7 @@ export function RelationshipGraph({ people, ownerId, reviewerId, lens, selectedI
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [layoutRun, setLayoutRun] = useState(0);
+  const [layoutState, setLayoutState] = useState<"settling" | "ready">("settling");
   const [ForceGraph, setForceGraph] = useState<ForceGraphComponent | null>(null);
 
   useEffect(() => {
@@ -102,6 +103,22 @@ export function RelationshipGraph({ people, ownerId, reviewerId, lens, selectedI
     return { nodes, links };
   }, [focusId, ownerId, people, permittedIds, pinned]);
 
+  // Keep the force layout visibly alive while it finds a readable shape. The
+  // simulation still settles afterwards, so the workspace does not become a
+  // permanently jittering dashboard. Any projection change or reset reheats it.
+  useEffect(() => {
+    if (!ForceGraph) return;
+    const reheat = window.setTimeout(() => {
+      setLayoutState("settling");
+      graphRef.current?.d3ReheatSimulation();
+    }, 140);
+    const settle = window.setTimeout(() => setLayoutState("ready"), 10_000);
+    return () => {
+      window.clearTimeout(reheat);
+      window.clearTimeout(settle);
+    };
+  }, [ForceGraph, graphData.links.length, graphData.nodes.length, layoutRun, people]);
+
   useEffect(() => {
     const graph = graphRef.current;
     if (!graph) return;
@@ -139,7 +156,6 @@ export function RelationshipGraph({ people, ownerId, reviewerId, lens, selectedI
       // A private browser storage failure must not affect the permitted graph.
     }
     setLayoutRun((run) => run + 1);
-    window.setTimeout(() => graphRef.current?.d3ReheatSimulation(), 0);
   };
 
   const openFocus = () => {
@@ -177,7 +193,7 @@ export function RelationshipGraph({ people, ownerId, reviewerId, lens, selectedI
   return (
     <div className="force-graph-shell" ref={containerRef}>
       <div className="graph-workbench-controls" aria-label="Graph controls">
-        <span>{focusId ? "LOCAL BRANCH" : "GLOBAL GRAPH"}</span>
+        <span>{focusId ? "LOCAL BRANCH" : layoutState === "settling" ? "LAYOUT: SETTLING" : "GLOBAL GRAPH"}</span>
         {focusId ? (
           <button onClick={restoreGlobal}>Back to permitted graph</button>
         ) : (
@@ -208,9 +224,9 @@ export function RelationshipGraph({ people, ownerId, reviewerId, lens, selectedI
           linkDirectionalParticles={(link) => link.role === "Reviewer" ? 1 : 0}
           linkDirectionalParticleWidth={1.2}
           linkDirectionalParticleColor={() => "#9bbfaf"}
-          cooldownTime={2200}
-          d3VelocityDecay={0.28}
-          d3AlphaDecay={0.025}
+          cooldownTime={10_000}
+          d3VelocityDecay={0.18}
+          d3AlphaDecay={0.01}
           onNodeHover={(node) => setHoveredId(node?.id ?? null)}
           onNodeClick={(node) => onSelect(node.id)}
           onNodeDragEnd={(node) => savePin(node)}
