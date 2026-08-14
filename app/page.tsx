@@ -329,15 +329,10 @@ export default function Home() {
         </button>
         <div className="topbar-center">
           <span className="secure-dot" />
-          <span>{localSync === "synced" ? "Local provider synced" : "Seeded local workspace"}</span>
-          <span className="topbar-separator" />
-          <span className="muted">Policy gateway connected</span>
+          <span>{localSync === "synced" ? "LOCAL PROVIDER / SYNCED" : "LOCAL WORKSPACE / SEEDED"}</span>
         </div>
         <div className="topbar-actions">
-          <button className="button quiet top-agent" onClick={() => { setGateStep(0); setModal("gate"); }}>
-            <Glyph name="command" /> Ask local Codex
-          </button>
-          <button className="avatar-button" aria-label="Alyssa Zhu account">AZ</button>
+          <button className="command-trigger" onClick={() => { setGateStep(0); setModal("gate"); }} aria-label="Open local Codex access policy"><Glyph name="command" /><span>LOCAL CODEX</span></button>
         </div>
       </header>
 
@@ -348,27 +343,27 @@ export default function Home() {
           <button className={view === "workspace" ? "active" : ""} onClick={() => setView("workspace")}><Glyph name="workspace" /><span>Agent workspace</span><span className="attention-dot" /></button>
         </nav>
 
-        <section className="scope-card">
-          <div className="eyebrow"><Glyph name="shield" /> CURRENT SCOPE</div>
-          <div className="scope-owner"><span className="mini-avatar">AZ</span><div><strong>Alyssa&apos;s private graph</strong><span>Contributor view</span></div></div>
-          <div className="scope-rule"><span /><p>Other Contributors cannot browse this graph.</p></div>
+        <section className="knowledge-tree" aria-label="Network knowledge tree">
+          <div className="tree-toolbar"><span>CN / LOCAL</span><button onClick={() => { setIngestStep(0); setModal("ingest"); }} aria-label="Ingest a transcript"><Glyph name="plus" /></button></div>
+          <div className="tree-section">
+            <span className="tree-folder">⌄&nbsp; 01 PEOPLE</span>
+            {people.slice(0, 5).map((person) => (
+              <button className={selectedId === person.id ? "tree-person active" : "tree-person"} key={person.id} onClick={() => { setView("graph"); setSelectedId(person.id); }}>
+                <i className={`tree-dot accent-${person.accent}`} />{person.name}
+              </button>
+            ))}
+          </div>
+          <div className="tree-section collapsed"><span className="tree-folder">›&nbsp; 02 ORGANIZATIONS</span></div>
+          <div className="tree-section">
+            <span className="tree-folder">⌄&nbsp; 03 INTERACTIONS</span>
+            <span className="tree-document">2026-08-12 / coffee chat</span>
+            <span className="tree-document">2026-08-02 / first meeting</span>
+            <span className="tree-document">2026-07-31 / review call</span>
+          </div>
+          <div className="tree-section collapsed"><span className="tree-folder">›&nbsp; 04 OPPORTUNITIES</span></div>
         </section>
 
-        <section className="agent-peek">
-          <div className="section-heading"><span>AGENT WORKSPACE</span><button onClick={() => setView("workspace")}>View all</button></div>
-          {tasks.slice(0, 3).map((task) => (
-            <button className="mini-task" key={task.id} onClick={() => setView("workspace")}>
-              <span className={`task-mark status-${task.status.toLowerCase().replaceAll(" ", "-")}`}><Glyph name={task.status === "Completed" ? "check" : "clock"} /></span>
-              <span><strong>{task.title}</strong><small>{task.status}</small></span>
-            </button>
-          ))}
-        </section>
-
-        <button className="codex-card" onClick={() => { setGateStep(0); setModal("gate"); }}>
-          <span className="codex-orb"><Glyph name="spark" /></span>
-          <span><strong>Protected by local Codex</strong><small>Raw assets never open in the browser</small></span>
-          <Glyph name="chevron" />
-        </button>
+        <div className="sidebar-status"><span className="live-pulse" /><span>POLICY<br />ENFORCED</span></div>
       </aside>
 
       <section className="content-area">
@@ -376,24 +371,24 @@ export default function Home() {
           <>
             <div className="view-header">
               <div>
-                <div className="breadcrumb">Your network <span>/</span> Private graph</div>
-                <h1>People, as you know them.</h1>
-                <p>First impressions and shared context stay in their original branches.</p>
+                <div className="breadcrumb">CONTRIBUTOR_NETWORK / PRIVATE_GRAPH</div>
+                <h1>People graph</h1>
+                <p>First impressions are private; reviewer context is appended, never merged.</p>
               </div>
               <div className="view-actions">
                 <div className="lens-toggle" aria-label="Graph projection">
-                  <button className={lens === "private" ? "active" : ""} onClick={() => setLens("private")}>Private graph</button>
-                  <button className={lens === "reviewer" ? "active" : ""} onClick={() => { setLens("reviewer"); if (reviewerLensId) setSelectedId(reviewerLensId); }}>Reviewer lens</button>
+                  <button className={lens === "private" ? "active" : ""} onClick={() => setLens("private")}>PRIVATE</button>
+                  <button className={lens === "reviewer" ? "active" : ""} onClick={() => { setLens("reviewer"); if (reviewerLensId) setSelectedId(reviewerLensId); }}>REVIEWER</button>
                 </div>
-                <button className="button primary" onClick={() => { setIngestStep(0); setModal("ingest"); }}><Glyph name="plus" /> Ingest transcript</button>
+                <button className="button primary" onClick={() => { setIngestStep(0); setModal("ingest"); }}><Glyph name="plus" /> INGEST</button>
               </div>
             </div>
 
             <div className="graph-layout">
               <section className={`graph-card lens-${lens}`} aria-label="Interactive relationship graph">
                 <div className="graph-toolbar">
-                  <div className="graph-legend"><span><i className="legend-dot contributor" />Contributor</span><span><i className="legend-dot reviewer" />Reviewer</span><span><i className="legend-dot sourcer" />Sourcer</span></div>
-                  <div className="graph-meta"><span className="live-pulse" />6 people · 5 private branches</div>
+                  <div className="graph-legend"><span><i className="legend-dot contributor" />CONTRIBUTOR</span><span><i className="legend-dot reviewer" />REVIEWER</span><span><i className="legend-dot sourcer" />SOURCER</span></div>
+                  <div className="graph-meta"><span className="live-pulse" />06 NODES / 05 BRANCHES</div>
                 </div>
 
                 <div className="graph-canvas">
@@ -424,8 +419,8 @@ export default function Home() {
                 </div>
 
                 <div className="graph-footer">
-                  <span><Glyph name="spark" /> Graph shows relationship shape, never raw protected content.</span>
-                  <button onClick={() => { setGateStep(0); setModal("gate"); }}>How access works <Glyph name="arrow" /></button>
+                  <span><Glyph name="lock" /> GRAPH PROJECTION ONLY — RAW CONTEXT STAYS LOCAL.</span>
+                  <button onClick={() => { setGateStep(0); setModal("gate"); }}>ACCESS PROTOCOL <Glyph name="arrow" /></button>
                 </div>
               </section>
 
@@ -463,7 +458,6 @@ export default function Home() {
                   {selected.role === "Reviewer" && <button className="button primary wide" onClick={() => setModal("reviewer")}><Glyph name="arrow" /> Open Reviewer lifecycle</button>}
                   {selected.role === "Contributor Candidate" && <button className="button primary wide" onClick={() => setModal("reviewer")}><Glyph name="check" /> Review upgrade path</button>}
                   {selected.role === "Contributor" && <button className="button primary wide" onClick={() => { setIngestStep(0); setModal("ingest"); }}><Glyph name="plus" /> Add to my graph</button>}
-                  <button className="button secondary wide" onClick={() => { setGateStep(0); setModal("gate"); }}><Glyph name="lock" /> Request protected context</button>
                 </div>
               </aside>
             </div>
