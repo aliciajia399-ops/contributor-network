@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contributor Network"
+  short_description: "Manage private, consent-aware people context"
+  default_prompt: "Use $contributor-network to ingest a local transcript into my private relationship graph with confirmation."

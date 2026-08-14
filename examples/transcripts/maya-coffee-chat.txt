@@ -1,0 +1,6 @@
+This is a fictional sample transcript for Contributor Network Demo.
+
+Alyssa: What are you working on after the hackathon?
+Maya: I am exploring design systems for education products and ways small teams can learn in public.
+Alyssa: Would you be open to reviewing a short self-description later?
+Maya: Yes, as long as I can decide what is visible outside this conversation.

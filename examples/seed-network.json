@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "updatedAt": "2026-08-14T09:00:00.000Z",
+  "contributor": {
+    "id": "ctr_alyssa",
+    "name": "Alyssa",
+    "role": "contributor"
+  },
+  "people": [
+    {
+      "id": "prs_maya",
+      "name": "Maya Chen",
+      "role": "reviewer",
+      "relation": "Coffee chat · design systems",
+      "visibility": "reviewer_visible",
+      "invitationStatus": "accepted",
+      "assetCount": 3,
+      "tags": ["education", "design systems", "hackathons"],
+      "reviewerAccess": ["self_review", "self_description", "own_branch"],
+      "selfDescription": "Exploring tools that help small teams learn in public."
+    },
+    {
+      "id": "prs_robin",
+      "name": "Robin Li",
+      "role": "sourcer",
+      "relation": "Coffee chat · developer education",
+      "visibility": "local_private",
+      "invitationStatus": "not_sent",
+      "assetCount": 2,
+      "tags": ["developer education", "hackathons", "community"]
+    },
+    {
+      "id": "prs_noor",
+      "name": "Noor Rahman",
+      "role": "contributor",
+      "relation": "Contributor · creative technology",
+      "visibility": "network_approved",
+      "invitationStatus": "n/a",
+      "assetCount": 4,
+      "tags": ["creative tools", "education", "founder"]
+    },
+    {
+      "id": "prs_theo",
+      "name": "Theo Park",
+      "role": "sourcer",
+      "relation": "Workshop introduction",
+      "visibility": "local_private",
+      "invitationStatus": "not_sent",
+      "assetCount": 1,
+      "tags": ["hackathons", "prototyping"]
+    }
+  ],
+  "branches": [
+    {
+      "id": "brn_maya",
+      "ownerContributorId": "ctr_alyssa",
+      "personId": "prs_maya",
+      "relationshipRole": "reviewer",
+      "visibility": "reviewer_visible",
+      "privateObservation": "A first impression that stays in Alyssa’s private branch.",
+      "reviewerSummary": "Maya confirmed her current interest in learning tools."
+    },
+    {
+      "id": "brn_robin",
+      "ownerContributorId": "ctr_alyssa",
+      "personId": "prs_robin",
+      "relationshipRole": "sourcer",
+      "visibility": "local_private",
+      "privateObservation": "Coffee chat source; no invitation has been sent."
+    }
+  ],
+  "transcripts": [
+    {
+      "id": "trn_maya_demo",
+      "filename": "maya-coffee-chat.txt",
+      "hash": "demo-only-no-raw-text",
+      "status": "confirmed",
+      "source": "local_codex",
+      "visibility": "kb_private",
+      "createdAt": "2026-08-12T10:00:00.000Z",
+      "note": "Demo metadata only. No raw transcript is committed."
+    }
+  ],
+  "invitations": [
+    {
+      "id": "invite_maya_demo",
+      "personId": "prs_maya",
+      "status": "accepted",
+      "scope": ["self_review", "self_description"],
+      "createdAt": "2026-08-12T12:00:00.000Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_intro_demo",
+      "type": "introduction.request",
+      "status": "awaiting_owner",
+      "targetPersonId": "prs_maya",
+      "disclosure": "paid_action",
+      "purpose": "Ask whether Maya wants to hear about a learning-tools project.",
+      "createdAt": "2026-08-14T08:00:00.000Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt_seed_1",
+      "type": "reviewer.accepted",
+      "summary": "Maya accepted a Reviewer invitation and can see her permitted branch.",
+      "audience": "contributor",
+      "createdAt": "2026-08-12T12:00:00.000Z"
+    }
+  ]
+}
