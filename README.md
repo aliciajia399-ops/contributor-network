@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL shown by the development server. The graph falls back to the included fictional story until the CLI creates a local projection.
+Open the local URL shown by the development server. The graph falls back to the included fictional story until the CLI creates a local projection. It is a true Canvas force graph: drag the open canvas to pan, scroll to zoom, click/hover a person to inspect it, drag a person to pin it only in this browser, and use the small reset control to re-run the layout. **Focus selected** opens that person’s permitted local branch; zooming back out or using Back restores the whole permitted graph.
 
 ## Install and use the local Skill / CLI
 
@@ -42,14 +42,16 @@ Run `npm run cn -- help` for the full command reference. `cn query fit <intent>`
 ## Privacy boundary
 
 - Raw transcripts remain local in this Demo.
-- The CLI writes a graph-safe projection to `public/contributor-network-state.json`; that projection excludes transcript text, local paths, private notes, and contact data.
+- The CLI writes an allow-listed graph-safe projection to `public/contributor-network-state.json`; it excludes raw transcript records, source paths, private notes, evidence, branch observations, and event detail.
 - `.contributor-network/` and the generated public projection are ignored by Git.
+- Pinned graph positions stay in browser `localStorage` only; they are never placed in a projection or repository data file.
 - The visual graph is not an authorization bypass. Protected content directs people back to local Codex and the Agent policy layer.
 
 ## Documentation
 
 - [Demo PRD](docs/PRD-v0.1.md)
 - [Agent Collaboration Protocol](docs/Agent-Collaboration-Protocol-v0.1.md)
+- [Graph v0.2 research, interaction decisions, and object model](docs/GRAPH-V0.2-RESEARCH.md)
 - [GitHub distribution notes](docs/GITHUB-DISTRIBUTION.md)
 
 ## GitHub distribution

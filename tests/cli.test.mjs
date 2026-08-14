@@ -50,7 +50,10 @@ test("cn keeps raw transcript text out of the public projection while running th
 
   const publicState = await readFile(join(root, "public", "contributor-network-state.json"), "utf8");
   assert.doesNotMatch(publicState, /What are you working on after the hackathon/);
-  assert.doesNotMatch(publicState, /privateNotes|localPath/);
+  assert.doesNotMatch(publicState, /privateNotes|localPath|privateObservation|"transcripts"|"events"/);
+  const projection = JSON.parse(publicState);
+  assert.deepEqual(Object.keys(projection).sort(), ["branches", "contributor", "invitations", "people", "tasks", "updatedAt", "version"]);
+  assert.deepEqual(Object.keys(projection.people[0]).sort(), ["assetCount", "id", "invitationStatus", "name", "relation", "role", "tags", "visibility"]);
 });
 
 test("cn init copies the checked-out Skill only after explicit confirmation", async () => {

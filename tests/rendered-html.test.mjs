@@ -22,6 +22,10 @@ test("server-renders the Contributor Network workspace shell", async () => {
   assert.match(html, /<title>Contributor Network/i);
   assert.match(html, /Private people context/i);
   assert.match(html, /Agent-managed/i);
+  assert.match(html, /Focus selected/i);
+  assert.match(html, /Reset layout/i);
+  assert.match(html, /SAVED VIEWS · LIVE FILTERS/i);
   assert.doesNotMatch(html, /Your site is taking shape/i);
   assert.doesNotMatch(html, /react-loading-skeleton/i);
+  assert.doesNotMatch(html, /Raw transcript/i);
 });
