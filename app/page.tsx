@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { RelationshipGraph } from "./relationship-graph";
 
 type View = "graph" | "discovery" | "workspace";
 type Role = "Contributor" | "Sourcer" | "Reviewer" | "Contributor Candidate";
+type ObjectKind = "Person" | "Organization" | "Interaction" | "Opportunity / Request" | "Claim";
 
 type Person = {
   id: string;
@@ -16,8 +18,6 @@ type Person = {
   assets: number;
   perspective: string;
   accent: string;
-  x: number;
-  y: number;
 };
 
 type Task = {
@@ -60,8 +60,6 @@ const seedPeople: Person[] = [
     assets: 14,
     perspective: "You manage this graph through your local Codex. Nothing leaves it without a scoped task and explicit consent.",
     accent: "coral",
-    x: 43,
-    y: 48,
   },
   {
     id: "maya",
@@ -74,8 +72,6 @@ const seedPeople: Person[] = [
     assets: 2,
     perspective: "Warm, systems-oriented product thinker. Interested in small learning communities and better feedback loops.",
     accent: "amber",
-    x: 18,
-    y: 23,
   },
   {
     id: "robin",
@@ -88,8 +84,6 @@ const seedPeople: Person[] = [
     assets: 4,
     perspective: "Invited Reviewer. Robin has added a self-description alongside your original first impression.",
     accent: "mint",
-    x: 73,
-    y: 20,
   },
   {
     id: "noor",
@@ -102,8 +96,6 @@ const seedPeople: Person[] = [
     assets: 6,
     perspective: "Reviewer branch established. Identity and Skill setup are checked; network review is the remaining upgrade step.",
     accent: "violet",
-    x: 82,
-    y: 67,
   },
   {
     id: "theo",
@@ -116,8 +108,6 @@ const seedPeople: Person[] = [
     assets: 1,
     perspective: "A private first impression from a recent conversation. Theo has not been invited and does not know this branch exists.",
     accent: "blue",
-    x: 19,
-    y: 76,
   },
   {
     id: "celeste",
@@ -130,8 +120,6 @@ const seedPeople: Person[] = [
     assets: 3,
     perspective: "Accepted a scoped invite. Her branch contains your observation plus her own current-focus update.",
     accent: "rose",
-    x: 59,
-    y: 82,
   },
 ];
 
@@ -187,6 +175,7 @@ export default function Home() {
   const [toast, setToast] = useState("");
   const [localProjection, setLocalProjection] = useState<LocalProjection | null>(null);
   const [localSync, setLocalSync] = useState<"seed" | "synced">("seed");
+  const [savedView, setSavedView] = useState<ObjectKind>("Person");
 
   useEffect(() => {
     let active = true;
@@ -235,7 +224,7 @@ export default function Home() {
       if (!localProjection?.people?.length) {
         return seedPeople.map((person) => ({ ...person, role: roleOverrides[person.id] ?? person.role }));
       }
-      const positions = seedPeople.slice(1).map(({ x, y, accent, location }) => ({ x, y, accent, location }));
+      const positions = seedPeople.slice(1).map(({ accent, location }) => ({ accent, location }));
       const ownerName = localProjection.contributor?.name ?? "Alyssa Zhu";
       const owner: Person = {
         ...seedPeople[0],
@@ -266,8 +255,6 @@ export default function Home() {
               ? "A valid Reviewer relationship established the upgrade signal. Independent network access still awaits review."
               : "This graph carries only a safe relationship projection. Protected source context remains behind the local Agent Gateway.",
           accent: position.accent,
-          x: position.x,
-          y: position.y,
         };
       });
       return [owner, ...projected];
@@ -278,6 +265,13 @@ export default function Home() {
   const ownerId = people[0]?.id;
   const reviewerLensId = people.find((person) => person.role === "Reviewer")?.id ?? people[1]?.id;
   const reviewerLensName = people.find((person) => person.id === reviewerLensId)?.name ?? "Reviewer";
+  const savedViews = useMemo(() => [
+    { kind: "Person" as const, count: people.length, description: "People are graph nodes; role is scoped on each relationship." },
+    { kind: "Organization" as const, count: 2, description: "Affiliations can be linked to people without becoming folders." },
+    { kind: "Interaction" as const, count: 3, description: "Dated events point to people; source detail remains local." },
+    { kind: "Opportunity / Request" as const, count: tasks.length, description: "Requests are work objects, not a person category." },
+    { kind: "Claim" as const, count: people.reduce((total, person) => total + person.assets, 0), description: "Traceable statements remain separate from protected evidence." },
+  ], [people, tasks]);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -343,24 +337,31 @@ export default function Home() {
           <button className={view === "workspace" ? "active" : ""} onClick={() => setView("workspace")}><Glyph name="workspace" /><span>Agent workspace</span><span className="attention-dot" /></button>
         </nav>
 
-        <section className="knowledge-tree" aria-label="Network knowledge tree">
+        <section className="knowledge-tree" aria-label="Saved network views">
           <div className="tree-toolbar"><span>CN / LOCAL</span><button onClick={() => { setIngestStep(0); setModal("ingest"); }} aria-label="Ingest a transcript"><Glyph name="plus" /></button></div>
-          <div className="tree-section">
-            <span className="tree-folder">⌄&nbsp; 01 PEOPLE</span>
-            {people.slice(0, 5).map((person) => (
-              <button className={selectedId === person.id ? "tree-person active" : "tree-person"} key={person.id} onClick={() => { setView("graph"); setSelectedId(person.id); }}>
-                <i className={`tree-dot accent-${person.accent}`} />{person.name}
+          <p className="tree-caption">SAVED VIEWS · LIVE FILTERS</p>
+          <div className="tree-section view-list">
+            {savedViews.map((item) => (
+              <button
+                className={savedView === item.kind ? "tree-view active" : "tree-view"}
+                key={item.kind}
+                title={item.description}
+                onClick={() => { setSavedView(item.kind); if (item.kind === "Person") setView("graph"); }}
+              >
+                <span>{item.kind}</span><small>{item.count}</small>
               </button>
             ))}
           </div>
-          <div className="tree-section collapsed"><span className="tree-folder">›&nbsp; 02 ORGANIZATIONS</span></div>
           <div className="tree-section">
-            <span className="tree-folder">⌄&nbsp; 03 INTERACTIONS</span>
-            <span className="tree-document">2026-08-12 / coffee chat</span>
-            <span className="tree-document">2026-08-02 / first meeting</span>
-            <span className="tree-document">2026-07-31 / review call</span>
+            <span className="tree-folder">⌄&nbsp; {savedView.toUpperCase()}</span>
+            {savedView === "Person" ? people.map((person) => (
+              <button className={selectedId === person.id ? "tree-person active" : "tree-person"} key={person.id} onClick={() => { setView("graph"); setSelectedId(person.id); }}>
+                <i className={`tree-dot accent-${person.accent}`} />{person.name}
+              </button>
+            )) : (
+              <span className="tree-document">{savedViews.find((item) => item.kind === savedView)?.description}</span>
+            )}
           </div>
-          <div className="tree-section collapsed"><span className="tree-folder">›&nbsp; 04 OPPORTUNITIES</span></div>
         </section>
 
         <div className="sidebar-status"><span className="live-pulse" /><span>POLICY<br />ENFORCED</span></div>
@@ -388,31 +389,18 @@ export default function Home() {
               <section className={`graph-card lens-${lens}`} aria-label="Interactive relationship graph">
                 <div className="graph-toolbar">
                   <div className="graph-legend"><span><i className="legend-dot contributor" />CONTRIBUTOR</span><span><i className="legend-dot reviewer" />REVIEWER</span><span><i className="legend-dot sourcer" />SOURCER</span></div>
-                  <div className="graph-meta"><span className="live-pulse" />06 NODES / 05 BRANCHES</div>
+                  <div className="graph-meta"><span className="live-pulse" />{lens === "reviewer" ? "SCOPED" : "LIVE"} · {people.length} PEOPLE</div>
                 </div>
 
                 <div className="graph-canvas">
-                  <div className="graph-grid" />
-                  <div className="edge edge-maya" /><div className="edge edge-robin active-edge" /><div className="edge edge-noor" /><div className="edge edge-theo" /><div className="edge edge-celeste" />
-                  <span className="edge-label label-robin">REVIEWER SLICE</span>
-                  {people.map((person) => {
-                    const dimmed = lens === "reviewer" && ![ownerId, reviewerLensId].includes(person.id);
-                    return (
-                      <button
-                        key={person.id}
-                        className={`person-node ${person.id === ownerId ? "root-node" : ""} accent-${person.accent} ${selectedId === person.id ? "selected" : ""} ${dimmed ? "dimmed" : ""}`}
-                        style={{ left: `${person.x}%`, top: `${person.y}%` }}
-                        onClick={() => !dimmed && setSelectedId(person.id)}
-                        aria-label={`${person.name}, ${person.role}`}
-                      >
-                        <span className="node-ring"><span className="node-avatar">{person.initials}</span></span>
-                        <span className="node-copy"><strong>{person.name}</strong><small>{person.role}</small></span>
-                        {person.id === "maya" && person.role === "Sourcer" && <span className="new-badge">NEW</span>}
-                        {person.assets > 0 && <span className="asset-dot" title={`${person.assets} protected assets`} />}
-                        {dimmed && <span className="node-lock"><Glyph name="lock" /></span>}
-                      </button>
-                    );
-                  })}
+                  <RelationshipGraph
+                    people={people}
+                    ownerId={ownerId}
+                    reviewerId={reviewerLensId}
+                    lens={lens}
+                    selectedId={selectedId}
+                    onSelect={setSelectedId}
+                  />
                   {lens === "reviewer" && (
                     <div className="lens-note"><Glyph name="shield" /><span><strong>{reviewerLensName}&apos;s permitted projection</strong><small>All other Contributor branches are concealed.</small></span></div>
                   )}
